@@ -1271,4 +1271,5 @@ end
 
 include("testsbox.jl")
 include("partial_prox.jl")
+include("repeated_shifts.jl")
 include("test_allocs.jl")
