@@ -149,6 +149,22 @@ end
   end
 end
 
+@testset "Repeated $Op shift allocations" for Op ∈ (NormL0, NormL1)
+  n = 100
+  h = Op(1.0)
+  ψ = shifted(h, rand(n))
+  for k ∈ 1:10
+    s = isodd(k) ? rand(n) : view(rand(2 * n), 1:2:(2 * n))
+    ψ = shifted(ψ, s)
+  end
+  q = rand(n)
+  y = similar(q)
+  d = ones(n)
+  @test @wrappedallocs(ψ(q)) == 0
+  @test @wrappedallocs(prox!(y, ψ, q, 1.0)) == 0
+  @test @wrappedallocs(iprox!(y, ψ, q, d)) == 0
+end
+
 for (op, shifted_op) ∈ zip((:GroupNormL2,), (:ShiftedGroupNormL2,), (:ShiftedGroupNormL2Box,))
   λ = [1.0, 2.0]
   idx = [1:500, 501:1000]
